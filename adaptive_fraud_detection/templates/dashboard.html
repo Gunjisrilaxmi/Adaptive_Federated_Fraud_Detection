@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta http-equiv="X-UA-Compatible" content="IE=edge" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Adaptive Fraud Detection Dashboard</title>
+    <link rel="stylesheet" href="/static/css/styles.css" />
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://d3js.org/d3.v7.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vis-network/standalone/umd/vis-network.min.js"></script>
+  </head>
+  <body>
+    <!-- Header -->
+    <header class="dashboard-header">
+      <div class="header-left">
+        <h1 class="header-title">🔐 Adaptive Fraud Detection Network</h1>
+        <p class="header-subtitle">AI-Powered Decentralized Financial Security</p>
+      </div>
+      <div class="header-right">
+        <span class="system-status">● System Online</span>
+        <span class="sync-time" id="syncTime">Syncing...</span>
+      </div>
+    </header>
+
+    <!-- Top KPI Cards -->
+    <section class="kpi-cards">
+      <div class="kpi-card">
+        <div class="kpi-icon">📊</div>
+        <div class="kpi-content">
+          <h3>Total Transactions</h3>
+          <p class="kpi-value" id="totalTxns">0</p>
+          <span class="kpi-change positive">↑ 12.5% this month</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon">✅</div>
+        <div class="kpi-content">
+          <h3>Legitimate</h3>
+          <p class="kpi-value" id="legitimateTxns">0</p>
+          <span class="kpi-change positive">↑ 98.5% accuracy</span>
+        </div>
+      </div>
+
+      <div class="kpi-card alert">
+        <div class="kpi-icon">⚠️</div>
+        <div class="kpi-content">
+          <h3>Fraud Alerts</h3>
+          <p class="kpi-value" id="fraudCount">0</p>
+          <span class="kpi-change negative">Real-time monitoring</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon">📈</div>
+        <div class="kpi-content">
+          <h3>Fraud Rate</h3>
+          <p class="kpi-value" id="fraudRate">0%</p>
+          <span class="kpi-change positive">Below industry avg</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon">🤖</div>
+        <div class="kpi-content">
+          <h3>Model Accuracy</h3>
+          <p class="kpi-value" id="modelAccuracy">0%</p>
+          <span class="kpi-change positive">↑ Improving</span>
+        </div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-icon">🏦</div>
+        <div class="kpi-content">
+          <h3>Connected Banks</h3>
+          <p class="kpi-value" id="bankCount">3</p>
+          <span class="kpi-change positive">Federated Network</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main Content Grid -->
+    <div class="dashboard-grid">
+      <!-- Left Column: Forms & Actions -->
+      <aside class="sidebar-left">
+        <div class="card">
+          <h2>📤 Send Transaction</h2>
+          <form id="txnForm" class="form-group">
+            <div class="form-field">
+              <label>From Account</label>
+              <input type="text" id="fromAccount" placeholder="Sender" />
+            </div>
+            <div class="form-field">
+              <label>To Account</label>
+              <input type="text" id="toAccount" placeholder="Receiver" />
+            </div>
+            <div class="form-field">
+              <label>Amount ($)</label>
+              <input type="number" id="amount" placeholder="0.00" step="0.01" />
+            </div>
+            <div class="form-field">
+              <label>Location</label>
+              <input type="text" id="location" placeholder="City, Country" />
+            </div>
+            <button type="button" class="btn-primary" onclick="submitTransaction()">Analyze & Send</button>
+          </form>
+
+          <div class="card" style="margin-top: 24px">
+            <h3>🎯 Quick Actions</h3>
+            <button class="btn-secondary" onclick="loadFraudAlerts()">Load Alerts</button>
+            <button class="btn-secondary" onclick="runSimulation()">Run Training</button>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Center Column: Main Content -->
+      <main class="main-content">
+        <!-- Transaction Network Graph -->
+        <div class="card full-width">
+          <h2>🌐 Transaction Network Graph</h2>
+          <div id="networkGraph" style="height: 500px; background: #0a1220; border-radius: 12px"></div>
+        </div>
+
+        <!-- Fraud Detection Result -->
+        <div class="card">
+          <h2>🔍 Fraud Detection Result</h2>
+          <div id="fraudResult" class="fraud-result-card">
+            <div class="result-placeholder">Awaiting transaction analysis...</div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Column: Status & Metrics -->
+      <aside class="sidebar-right">
+        <!-- Federated Learning Status -->
+        <div class="card">
+          <h2>🤝 Federated Learning</h2>
+          <div id="federatedStatus" class="status-panel">
+            <div class="status-item">
+              <span class="label">Global Accuracy</span>
+              <span class="value green">0%</span>
+            </div>
+            <div class="status-item">
+              <span class="label">Training Rounds</span>
+              <span class="value">0</span>
+            </div>
+            <div class="status-item">
+              <span class="label">Active Clients</span>
+              <span class="value green">3/3</span>
+            </div>
+            <div class="status-item">
+              <span class="label">Model F1 Score</span>
+              <span class="value green">0.00</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- System Health -->
+        <div class="card">
+          <h2>💚 System Health</h2>
+          <div class="health-bar">
+            <div class="health-indicator" style="width: 95%"></div>
+          </div>
+          <p style="text-align: center; margin-top: 12px; font-size: 14px; color: #94a3b8">95% Operational</p>
+        </div>
+
+        <!-- Real-time Alerts -->
+        <div class="card">
+          <h2>🚨 Alert Feed</h2>
+          <div id="alertFeed" class="alert-feed">
+            <p style="color: #94a3b8; text-align: center">No alerts</p>
+          </div>
+        </div>
+      </aside>
+    </div>
+
+    <!-- Bottom Section -->
+    <section class="bottom-section">
+      <!-- Recent Fraud Alerts Table -->
+      <div class="card full-width">
+        <h2>⚠️ Recent Fraud Alerts</h2>
+        <table class="alerts-table">
+          <thead>
+            <tr>
+              <th>Time</th>
+              <th>From</th>
+              <th>To</th>
+              <th>Amount</th>
+              <th>Fraud Score</th>
+              <th>Risk Score</th>
+              <th>Alert Level</th>
+            </tr>
+          </thead>
+          <tbody id="alertsTableBody">
+            <tr>
+              <td colspan="7" style="text-align: center; color: #94a3b8">Loading alerts...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- Performance Charts -->
+      <div class="charts-grid">
+        <!-- Global Model Performance -->
+        <div class="card">
+          <h2>📊 Global Model Performance</h2>
+          <canvas id="performanceChart" style="max-height: 300px"></canvas>
+        </div>
+
+        <!-- Adaptive Aggregation Rounds -->
+        <div class="card">
+          <h2>🔄 Training Rounds</h2>
+          <canvas id="roundsChart" style="max-height: 300px"></canvas>
+        </div>
+      </div>
+
+      <!-- Blockchain Log -->
+      <div class="card full-width">
+        <h2>⛓️ Blockchain Transaction Log</h2>
+        <div id="blockchainLog" class="blockchain-log">
+          <div class="log-entry">Initializing blockchain ledger...</div>
+        </div>
+      </div>
+    </section>
+
+    <script src="/static/js/dashboard.js"></script>
+  </body>
+</html>
